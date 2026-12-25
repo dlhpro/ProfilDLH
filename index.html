@@ -92,8 +92,13 @@
       .mobile-nav-row { display: flex; width: 100%; min-height: 34px; gap: 7px; }
       .mobile-current-btn { width: 100%; min-width: 0; border-radius: 7px; padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: inherit; font-size: 11px; font-weight: 600; text-align: left; }
       .mobile-nav-row .mobile-current-btn { flex: 1 1 auto; width: auto; }
-      .mobile-current-btn { color: #fff; background: linear-gradient(90deg, #294b3d, #44705b); border: 1px solid #345d4c; }
-      .mobile-current-btn:hover, .mobile-current-btn:focus-visible { color: #fff; background: #1f5c43; border-color: #1f5c43; outline: none; }
+      .mobile-current-btn, .mobile-pinned-btn { color: #fff; background: linear-gradient(90deg, #294b3d, #44705b); border: 1px solid #345d4c; }
+      .mobile-pinned-items { display: flex; flex-direction: column; gap: 5px; }
+      .mobile-pinned-btn { width: 100%; min-width: 0; border-radius: 7px; padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: inherit; font-size: 11px; font-weight: 600; text-align: left; }
+      .mobile-pinned-btn .pinned-label { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .mobile-pinned-btn .pinned-label [data-lucide] { width: 14px; height: 14px; flex: 0 0 14px; }
+      .mobile-pinned-btn .bi-pin-angle-fill { color: #dce9df; flex: 0 0 auto; }
+      .mobile-current-btn:hover, .mobile-current-btn:focus-visible, .mobile-pinned-btn:hover, .mobile-pinned-btn:focus-visible { color: #fff; background: #1f5c43; border-color: #1f5c43; outline: none; }
       .mobile-current-btn .bi { color: #fff; flex: 0 0 auto; }
       .mobile-current-btn .current-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       .mobile-menu-popout { display: none; position: absolute; top: calc(100% - 1px); left: 9px; right: 9px; max-height: min(62vh, 430px); overflow-y: auto; padding: 8px; background: #fff; border: 1px solid var(--border); border-radius: 0 0 10px 10px; box-shadow: 0 10px 25px rgba(25, 48, 36, .18); z-index: 50; }
@@ -137,6 +142,7 @@
       </button>
       <button type="button" class="mobile-auth-btn" id="mobileAuthBtn" onclick="handleAuthAction()">Login</button>
     </div>
+    <div class="mobile-pinned-items" id="mobilePinnedItems" aria-label="Menu pintasan"></div>
     <div class="mobile-menu-popout" id="mobileMenuPopout"></div>
   </div>
   <!-- LEFT SIDEBAR (DESKTOP) -->
@@ -196,6 +202,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyLTwjJhjCL5Ckwp05CdWxv
 const SESSION_KEY = 'dlh_gird_token';
 
 let groupedMenus = [];
+let pinnedMobileItems = [];
 let activeMenuName = null;
 let activeSubId = null;
 let activeItem = null;
@@ -350,6 +357,7 @@ function showViewerMessage(message) {
 }
 
 function buildMenuGroups(items) {
+  pinnedMobileItems = items.filter(item => Number(item.display) === 3);
   const map = new Map();
   items.forEach(item => {
     if (!map.has(item.menu)) {
@@ -429,22 +437,51 @@ function renderMenus() {
 function renderMobileNav() {
   const label = document.getElementById('mobileCurrentLabel');
   const popout = document.getElementById('mobileMenuPopout');
-  if (!label || !popout) return;
+  const pinnedContainer = document.getElementById('mobilePinnedItems');
+  if (!label || !popout || !pinnedContainer) return;
+
   label.textContent = activeItem
     ? (activeItem.subMenu || activeItem.menu)
     : (activeMenuName || 'Pilih menu');
+
+  // Display = 3: tampil sebagai tombol pintasan tetap tepat di bawah baris utama.
+  pinnedContainer.innerHTML = '';
+  pinnedMobileItems.forEach(item => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mobile-pinned-btn';
+    const iconHtml = item.menuIcon
+      ? '<i data-lucide="' + escapeHtml(item.menuIcon) + '"></i>'
+      : '<i class="bi bi-file-earmark-text"></i>';
+    const itemLabel = item.subMenu || item.menu;
+    button.innerHTML =
+      '<span class="pinned-label">' + iconHtml +
+      '<span>' + escapeHtml(itemLabel) + '</span></span>' +
+      '<i class="bi bi-pin-angle-fill" aria-hidden="true"></i>';
+    button.title = itemLabel;
+    button.onclick = () => selectSubItem(item);
+    pinnedContainer.appendChild(button);
+  });
+
+  // Menu Display = 3 tidak diduplikasi di daftar popout.
   popout.innerHTML = '';
   groupedMenus.forEach(group => {
-    if (group.directItem) {
+    const directItem = group.directItem && Number(group.directItem.display) !== 3
+      ? group.directItem : null;
+    const normalSubItems = group.subItems.filter(item => Number(item.display) !== 3);
+
+    if (directItem) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'mobile-submenu-btn' +
-        (group.directItem.id === activeSubId ? ' active' : '');
+        (directItem.id === activeSubId ? ' active' : '');
       button.textContent = group.menu;
-      button.onclick = () => selectSubItem(group.directItem);
+      button.onclick = () => selectSubItem(directItem);
       popout.appendChild(button);
       return;
     }
+
+    if (!normalSubItems.length) return;
     const isOpen = mobileExpandedMenu === group.menu;
     const groupWrap = document.createElement('div');
     const heading = document.createElement('button');
@@ -459,7 +496,7 @@ function renderMobileNav() {
     };
     const subList = document.createElement('div');
     subList.className = 'mobile-submenu-list' + (isOpen ? ' open' : '');
-    group.subItems.forEach(item => {
+    normalSubItems.forEach(item => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'mobile-submenu-btn' +
@@ -472,8 +509,8 @@ function renderMobileNav() {
     groupWrap.appendChild(subList);
     popout.appendChild(groupWrap);
   });
+  if (window.lucide) lucide.createIcons();
 }
-
 function toggleMobileMenu() {
   const popout = document.getElementById('mobileMenuPopout');
   const chevron = document.getElementById('mobileMenuChevron');
