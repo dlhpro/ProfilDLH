@@ -154,9 +154,8 @@
     <div class="mobile-nav-section mobile-pinned-section" id="mobilePinnedSection">
       <div class="mobile-nav-row">
         <button type="button" class="mobile-current-btn"
-                id="mobilePinnedBtn" onclick="togglePinnedMenu()">
+                id="mobilePinnedBtn" onclick="openSelectedPinned()">
           <span class="current-label" id="mobilePinnedLabel"></span>
-          <i class="bi bi-chevron-down" id="mobilePinnedChevron"></i>
         </button>
         <button type="button" class="mobile-auth-btn mobile-pinned-shortcut"
                 id="mobilePinnedShortcut" onclick="openSelectedPinned()"
@@ -164,7 +163,6 @@
           <i class="bi bi-pin-angle-fill" id="mobilePinnedShortcutIcon"></i>
         </button>
       </div>
-      <div class="mobile-menu-popout" id="mobilePinnedPopout"></div>
     </div>
   </div>
   <!-- LEFT SIDEBAR (DESKTOP) -->
@@ -222,7 +220,6 @@
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyLTwjJhjCL5Ckwp05CdWxvAuyerBeT2pqyqmfrfLyoME3m4tNIjJPMR4cu8emBLMkk/exec';
 const SESSION_KEY = 'dlh_gird_token';
-
 let groupedMenus = [];
 let pinnedMobileItems = [];
 let selectedPinnedItemId = null;
@@ -234,7 +231,6 @@ let sidebarCollapsed = false;
 let authToken = sessionStorage.getItem(SESSION_KEY) || null;
 let currentUser = null;
 let previewRequestSeq = 0;
-
 async function apiGet(action, params = {}) {
   const url = new URL(API_URL);
   url.searchParams.set('action', action);
@@ -247,7 +243,6 @@ async function apiGet(action, params = {}) {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
-
 async function apiPost(action, payload = {}) {
   const res = await fetch(API_URL, {
     method: 'POST',
@@ -257,13 +252,11 @@ async function apiPost(action, payload = {}) {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
-
 function setToken(token) {
   authToken = token || null;
   if (authToken) sessionStorage.setItem(SESSION_KEY, authToken);
   else sessionStorage.removeItem(SESSION_KEY);
 }
-
 async function loadAppData() {
   try {
     const data = await apiGet('getAppData', { token: authToken });
@@ -294,7 +287,6 @@ async function loadAppData() {
   }
 }
 loadAppData();
-
 function updateAuthButtons() {
   const loggedIn = Boolean(authToken && currentUser);
   const label = loggedIn
@@ -316,7 +308,6 @@ function updateAuthButtons() {
     mobile.title = loggedIn ? 'Logout · ' + currentUser.role : 'Login';
   }
 }
-
 async function handleAuthAction() {
   if (authToken && currentUser) {
     try { await apiPost('logoutUser', { token: authToken }); } catch (_) {}
@@ -332,7 +323,6 @@ async function handleAuthAction() {
     showLoginForm();
   }
 }
-
 function showLoginForm() {
   closeMobileMenu();
   document.getElementById('viewerMessage').classList.remove('show');
@@ -342,12 +332,10 @@ function showLoginForm() {
   document.getElementById('loginMessage').textContent = '';
   document.getElementById('loginUsername').focus();
 }
-
 function closeLoginForm() {
   document.getElementById('loginPanel').classList.remove('show');
   document.getElementById('pdfViewer').style.display = 'block';
 }
-
 document.getElementById('loginForm').addEventListener('submit', async event => {
   event.preventDefault();
   const username = document.getElementById('loginUsername').value.trim();
@@ -377,14 +365,12 @@ document.getElementById('loginForm').addEventListener('submit', async event => {
     message.textContent = err.message || 'Terjadi kesalahan saat login.';
   }
 });
-
 function showViewerMessage(message) {
   const box = document.getElementById('viewerMessage');
   box.textContent = message;
   box.classList.add('show');
   document.getElementById('pdfViewer').style.display = 'none';
 }
-
 function buildMenuGroups(items) {
   // Normalisasi nilai Display dari API/Spreadsheet (angka maupun string).
   pinnedMobileItems = items.filter(item => String(item.display).trim() === '3' || Number(item.display) === 3);
@@ -407,7 +393,6 @@ function buildMenuGroups(items) {
     activeMenuName = groupedMenus.length ? groupedMenus[0].menu : null;
   }
 }
-
 function renderMenus() {
   const container = document.getElementById('menuContainer');
   container.innerHTML = '';
@@ -469,32 +454,22 @@ function renderMobileNav() {
   const popout = document.getElementById('mobileMenuPopout');
   const pinnedSection = document.getElementById('mobilePinnedSection');
   const pinnedLabel = document.getElementById('mobilePinnedLabel');
-  const pinnedPopout = document.getElementById('mobilePinnedPopout');
   const pinnedIcon = document.getElementById('mobilePinnedShortcutIcon');
-  if (!label || !popout || !pinnedSection || !pinnedPopout) return;
-
+  if (!label || !popout || !pinnedSection) return;
   label.textContent = activeItem
     ? (activeItem.subMenu || activeItem.menu)
     : (activeMenuName || 'Pilih menu');
-
-  // Baris kedua hanya muncul jika ada minimal satu submenu/menu dengan Display = 3.
-  pinnedSection.classList.toggle('has-items', pinnedMobileItems.length > 0);
-  const selectedPinned = pinnedMobileItems.find(item => String(item.id) === String(selectedPinnedItemId))
-    || pinnedMobileItems.find(item => item.id === activeSubId)
-    || pinnedMobileItems[0]
-    || null;
-  if (selectedPinned && String(selectedPinnedItemId) !== String(selectedPinned.id)) {
-    selectedPinnedItemId = selectedPinned.id;
-  }
-  const pinnedTitle = selectedPinned
-    ? (selectedPinned.subMenu || selectedPinned.menu)
-    : '';
+  // Ambil satu item pinned (Display = 3)
+  const pinnedItem = pinnedMobileItems[0] || null;
+  pinnedSection.classList.toggle('has-items', Boolean(pinnedItem));
+  selectedPinnedItemId = pinnedItem ? pinnedItem.id : null;
+  const pinnedTitle = pinnedItem ? (pinnedItem.subMenu || pinnedItem.menu) : '';
   if (pinnedLabel) pinnedLabel.textContent = pinnedTitle;
   if (pinnedIcon) {
-    pinnedIcon.className = selectedPinned && selectedPinned.menuIcon
+    pinnedIcon.className = pinnedItem && pinnedItem.menuIcon
       ? '' : 'bi bi-pin-angle-fill';
-    if (selectedPinned && selectedPinned.menuIcon) {
-      pinnedIcon.setAttribute('data-lucide', selectedPinned.menuIcon);
+    if (pinnedItem && pinnedItem.menuIcon) {
+      pinnedIcon.setAttribute('data-lucide', pinnedItem.menuIcon);
     } else {
       pinnedIcon.removeAttribute('data-lucide');
     }
@@ -502,33 +477,12 @@ function renderMobileNav() {
       ? 'Buka ' + pinnedTitle
       : 'Submenu pin');
   }
-
-  // Daftar pilihan pada dropdown Pinned Submenu.
-  pinnedPopout.innerHTML = '';
-  pinnedMobileItems.forEach(item => {
-    const itemLabel = item.subMenu || item.menu;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'mobile-submenu-btn' + (item.id === activeSubId ? ' active' : '');
-    const iconHtml = item.menuIcon
-      ? '<i data-lucide="' + escapeHtml(item.menuIcon) + '"></i>'
-      : '<i class="bi bi-pin-angle"></i>';
-    button.innerHTML = iconHtml + '<span>' + escapeHtml(itemLabel) + '</span>';
-    button.onclick = () => {
-      selectedPinnedItemId = item.id;
-      closePinnedMenu();
-      selectSubItem(item);
-    };
-    pinnedPopout.appendChild(button);
-  });
-
   // Menu Display = 3 tidak diduplikasi di dropdown menu utama.
   popout.innerHTML = '';
   groupedMenus.forEach(group => {
     const directItem = group.directItem && Number(group.directItem.display) !== 3
       ? group.directItem : null;
     const normalSubItems = group.subItems.filter(item => Number(item.display) !== 3);
-
     if (directItem) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -539,7 +493,6 @@ function renderMobileNav() {
       popout.appendChild(button);
       return;
     }
-
     if (!normalSubItems.length) return;
     const isOpen = mobileExpandedMenu === group.menu;
     const groupWrap = document.createElement('div');
@@ -570,36 +523,16 @@ function renderMobileNav() {
   });
   if (window.lucide) lucide.createIcons();
 }
-function togglePinnedMenu() {
-  const popout = document.getElementById('mobilePinnedPopout');
-  const mainPopout = document.getElementById('mobileMenuPopout');
-  if (!popout) return;
-  if (mainPopout) mainPopout.classList.remove('show');
-  const isOpen = !popout.classList.contains('show');
-  popout.classList.toggle('show', isOpen);
-  const chevron = document.getElementById('mobilePinnedChevron');
-  if (chevron) chevron.className = isOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
-}
-function closePinnedMenu() {
-  const popout = document.getElementById('mobilePinnedPopout');
-  const chevron = document.getElementById('mobilePinnedChevron');
-  if (popout) popout.classList.remove('show');
-  if (chevron) chevron.className = 'bi bi-chevron-down';
-}
 function openSelectedPinned() {
-  const item = pinnedMobileItems.find(entry => String(entry.id) === String(selectedPinnedItemId))
-    || pinnedMobileItems.find(entry => entry.id === activeSubId)
-    || pinnedMobileItems[0];
+  const item = pinnedMobileItems[0];
   if (item) {
-    selectedPinnedItemId = item.id;
-    closePinnedMenu();
+    closeMobileMenu();
     selectSubItem(item);
   }
 }
 function toggleMobileMenu() {
   const popout = document.getElementById('mobileMenuPopout');
   const chevron = document.getElementById('mobileMenuChevron');
-  closePinnedMenu();
   const isOpen = !popout.classList.contains('show');
   if (isOpen) {
     mobileExpandedMenu = null;
@@ -611,7 +544,6 @@ function toggleMobileMenu() {
   }
   chevron.className = isOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
 }
-
 function toggleSidebar() {
   sidebarCollapsed = !sidebarCollapsed;
   document.getElementById('sidebar').classList.toggle('collapsed', sidebarCollapsed);
@@ -619,7 +551,6 @@ function toggleSidebar() {
   updateSidebarToggle();
   renderMenus();
 }
-
 function updateSidebarToggle() {
   const button = document.getElementById('sidebarToggleBtn');
   if (!button) return;
@@ -629,15 +560,12 @@ function updateSidebarToggle() {
     '<span class="toggle-label">' + label + '</span></span>';
   button.setAttribute('aria-label', label);
 }
-
 function closeMobileMenu() {
-  closePinnedMenu();
   const popout = document.getElementById('mobileMenuPopout');
   const chevron = document.getElementById('mobileMenuChevron');
   if (popout) popout.classList.remove('show');
   if (chevron) chevron.className = 'bi bi-chevron-down';
 }
-
 async function selectSubItem(item) {
   const reqId = ++previewRequestSeq;
   activeMenuName = item.menu;
@@ -687,7 +615,6 @@ async function selectSubItem(item) {
     showViewerMessage(err.message || 'Gagal memuat dokumen.');
   }
 }
-
 function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
