@@ -93,11 +93,14 @@
       .mobile-current-btn { width: 100%; min-width: 0; border-radius: 7px; padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: inherit; font-size: 11px; font-weight: 600; text-align: left; }
       .mobile-nav-row .mobile-current-btn { flex: 1 1 auto; width: auto; }
       .mobile-current-btn, .mobile-pinned-btn { color: #fff; background: linear-gradient(90deg, #294b3d, #44705b); border: 1px solid #345d4c; }
-      .mobile-pinned-items { display: flex; flex-direction: column; gap: 5px; }
-      .mobile-pinned-btn { width: 100%; min-width: 0; border-radius: 7px; padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: inherit; font-size: 11px; font-weight: 600; text-align: left; }
+      /* Baris pin selalu menjadi baris tersendiri tepat di bawah menu utama. */
+      .mobile-pinned-items { display: none; flex-direction: column; gap: 5px; width: 100%; }
+      .mobile-pinned-items.has-items { display: flex; }
+      .mobile-pinned-btn { width: 100%; min-width: 0; min-height: 34px; border-radius: 7px; padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font: inherit; font-size: 11px; font-weight: 600; text-align: left; color: #fff; background: linear-gradient(90deg, #294b3d, #44705b); border: 1px solid #345d4c; }
       .mobile-pinned-btn .pinned-label { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
       .mobile-pinned-btn .pinned-label [data-lucide] { width: 14px; height: 14px; flex: 0 0 14px; }
       .mobile-pinned-btn .bi-pin-angle-fill { color: #dce9df; flex: 0 0 auto; }
+      .mobile-pinned-btn:hover, .mobile-pinned-btn:focus-visible, .mobile-pinned-btn:active { color: #fff; background: #1f5c43; border-color: #1f5c43; outline: none; }
       .mobile-current-btn:hover, .mobile-current-btn:focus-visible, .mobile-pinned-btn:hover, .mobile-pinned-btn:focus-visible { color: #fff; background: #1f5c43; border-color: #1f5c43; outline: none; }
       .mobile-current-btn .bi { color: #fff; flex: 0 0 auto; }
       .mobile-current-btn .current-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -357,7 +360,8 @@ function showViewerMessage(message) {
 }
 
 function buildMenuGroups(items) {
-  pinnedMobileItems = items.filter(item => Number(item.display) === 3);
+  // Normalisasi nilai Display dari API/Spreadsheet (angka maupun string).
+  pinnedMobileItems = items.filter(item => String(item.display).trim() === '3' || Number(item.display) === 3);
   const map = new Map();
   items.forEach(item => {
     if (!map.has(item.menu)) {
@@ -444,8 +448,10 @@ function renderMobileNav() {
     ? (activeItem.subMenu || activeItem.menu)
     : (activeMenuName || 'Pilih menu');
 
-  // Display = 3: tampil sebagai tombol pintasan tetap tepat di bawah baris utama.
+  // Display = 3: tampil pada baris khusus tepat di bawah baris menu utama.
+  // Kelas has-items mengendalikan visibilitas agar tidak bergantung pada default CSS.
   pinnedContainer.innerHTML = '';
+  pinnedContainer.classList.toggle('has-items', pinnedMobileItems.length > 0);
   pinnedMobileItems.forEach(item => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -459,6 +465,7 @@ function renderMobileNav() {
       '<span>' + escapeHtml(itemLabel) + '</span></span>' +
       '<i class="bi bi-pin-angle-fill" aria-hidden="true"></i>';
     button.title = itemLabel;
+    button.setAttribute('aria-label', 'Buka menu ' + itemLabel + ' (terpin)');
     button.onclick = () => selectSubItem(item);
     pinnedContainer.appendChild(button);
   });
