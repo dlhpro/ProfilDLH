@@ -16,6 +16,7 @@
     :root { --green: #345d4c; --green-dark: #294b3d; --green-mid: #4e7762; --green-soft: #6c8e76; --green-light: #e7f0e9; --text: #2f3c35; --muted: #7b8880; --border: #e3e8e5; --sidebar: 280px; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: 'Inter', sans-serif; color: var(--text); background: #f3f5f4; overflow: hidden; }
+    /* ----HEADER: MOBILE TOPBAR / DESKTOP SIDEBAR BRAND---- */
     .topbar { display: none; height: 50px; background: linear-gradient(90deg, #244235 0%, #345d4c 100%); color: #fff; align-items: center; padding: 0 16px; gap: 10px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); position: relative; z-index: 10; }
     .sidebar-brand { height: 50px; min-height: 50px; flex: 0 0 50px; background: linear-gradient(90deg, #244235 0%, #345d4c 100%); color: #fff; display: flex; align-items: center; padding: 0 12px; gap: 8px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); overflow: hidden; }
     .sidebar-brand .brand-logo { height: 32px; max-width: 38px; flex: 0 0 auto; }
@@ -25,7 +26,9 @@
     .brand-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2px; min-width: 0; overflow: hidden; white-space: nowrap; line-height: 1.15; }
     .brand-title { font-size: 13px; font-weight: 700; letter-spacing: 0.3px; }
     .brand-subtitle { font-size: 9px; color: #cfe0d6; letter-spacing: 0.35px; text-overflow: ellipsis; overflow: hidden; max-width: 100%; }
+    /* ----MAIN WORKSPACE---- */
     .workspace { height: 100dvh; display: flex; }
+    /* ----SIDEBAR---- */
     .sidebar { width: var(--sidebar); min-width: var(--sidebar); background: #ffffff; border-right: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; transition: width .2s ease, min-width .2s ease; }
     .sidebar.collapsed { width: 64px; min-width: 64px; }
     .sidebar.collapsed .sidebar-brand { justify-content: center; padding: 0; }
@@ -42,6 +45,7 @@
     .menu-label [data-lucide] { width: 15px; height: 15px; flex: 0 0 15px; stroke-width: 1.9; }
     .menu-label span { min-width: 0; }
     .menu-btn:hover { background: #f1f5f2; }
+    /* ----Gradient nuance for active menu---- */
     .menu-btn.active { background: linear-gradient(90deg, #2f5645 0%, #587f68 100%); color: #ffffff; box-shadow: 0 2px 6px rgba(47, 86, 69, 0.22); }
     .menu-btn i.chevron { font-size: 11px; transition: transform 0.2s ease; }
     .menu-btn.open i.chevron { transform: rotate(90deg); }
@@ -50,11 +54,13 @@
     .submenu-btn { width: 100%; border: 0; background: transparent; color: #4f5e55; font-size: 12px; font-weight: 500; padding: 7px 10px; border-radius: 6px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 7px; transition: 0.15s; }
     .submenu-btn:hover { background: #eef3f0; color: var(--green-dark); }
     .submenu-btn.active { background: linear-gradient(90deg, #dfece3 0%, #f1f6f3 100%); color: var(--green-dark); font-weight: 700; border-left: 3px solid var(--green); }
+    /* ----RIGHT VIEWER AREA (No viewer header)---- */
     .viewer-area { flex: 1; min-width: 0; min-height: 0; background: #e9edeb; position: relative; display: flex; flex-direction: column; }
     .viewer-frame { flex: 1; min-height: 0; width: 100%; position: relative; }
     .viewer-frame iframe { display: block; width: 100%; height: 100%; border: 0; background: #e9edeb; }
     .loading { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; color: var(--muted); background: #f3f5f4; z-index: 4; font-size: 12px; }
     .loading.hide { display: none; }
+    /* ----AUTHENTICATION---- */
     .auth-btn { margin-top: 8px; }
     .auth-btn .menu-label { min-width: 0; }
     .auth-btn .auth-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -71,6 +77,7 @@
     .login-message { min-height: 16px; margin-top: 9px; color: #b54747; font-size: 11px; text-align: center; }
     .viewer-message { display: none; position: absolute; inset: 0; z-index: 5; align-items: center; justify-content: center; padding: 20px; color: var(--muted); background: #f3f5f4; font-size: 12px; text-align: center; }
     .viewer-message.show { display: flex; }
+    /* ----MOBILE NAVIGATION: two compact rows---- */
     .mobile-nav { display: none; }
     @media (max-width: 720px) {
       .topbar { display: flex; height: 50px; padding: 0 12px; gap: 9px; }
@@ -79,6 +86,7 @@
       .brand-title { font-size: 12px; }
       .brand-subtitle { font-size: 9.75px; letter-spacing: 0.15px; }
       .workspace { height: calc(100dvh - 50px); flex-direction: column; position: relative; }
+      /* Hide the tall desktop sidebar on mobile */
       .sidebar { display: none !important; }
       .mobile-nav { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; padding: 7px 9px; background: #fff; border-bottom: 1px solid var(--border); position: relative; z-index: 20; }
       .mobile-nav-row { display: flex; width: 100%; min-height: 34px; gap: 7px; }
@@ -107,6 +115,7 @@
 </head>
 
 <body>
+<!-- COMPACT HEADER -->
 <header class="topbar">
   <img
     src="https://drive.google.com/thumbnail?id=1V9WxJu0lKAG3106x8kIMXvP4Up6CZu57&sz=w275"
@@ -118,6 +127,7 @@
   </div>
 </header>
 <div class="workspace">
+  <!-- COMPACT MOBILE NAV -->
   <div class="mobile-nav" id="mobileNav">
     <div class="mobile-nav-row">
       <button type="button" class="mobile-current-btn"
@@ -129,6 +139,7 @@
     </div>
     <div class="mobile-menu-popout" id="mobileMenuPopout"></div>
   </div>
+  <!-- LEFT SIDEBAR (DESKTOP) -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
       <img
@@ -155,7 +166,9 @@
       </button>
     </div>
   </aside>
+  <!-- RIGHT VIEWER AREA (No Viewer Header) -->
   <main class="viewer-area">
+    <!-- PDF VIEWER -->
     <div class="viewer-frame" id="pdfContainer">
       <div class="login-panel" id="loginPanel">
         <form class="login-card" id="loginForm">
@@ -412,7 +425,7 @@ function renderMenus() {
   updateAuthButtons();
   renderMobileNav();
 }
-
+/* MOBILE MENU: nested accordion */
 function renderMobileNav() {
   const label = document.getElementById('mobileCurrentLabel');
   const popout = document.getElementById('mobileMenuPopout');
@@ -513,7 +526,6 @@ async function selectSubItem(item) {
   document.getElementById('loading').classList.remove('hide');
   document.getElementById('pdfViewer').src = 'about:blank';
   renderMenus();
-
   try {
     const result = await apiGet('getPreviewData', { itemId: item.id, token: authToken });
     if (reqId !== previewRequestSeq) return;
